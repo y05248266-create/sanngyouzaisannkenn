@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>産業財産権ゲーム CATCH! - 4つの知的財産権 30秒仕分けパズル</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translate(-50%, 0) scale(0.95); opacity: 1; }
+      100% { transform: translate(-50%, -46px) scale(1.12); opacity: 0; }
+    }
+    .floating-text {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUp 0.85s ease-out forwards;
+      z-index: 40;
+      text-shadow: 0 2px 6px rgba(255, 255, 255, 0.95);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .animate-shake { animation: shake 0.28s ease-in-out; }
+
+    @keyframes basketBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .animate-bounce-basket { animation: basketBounce 0.22s ease-out; }
+
+    .kbd-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 0 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      min-width: 20px;
+    }
+
+    .touch-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== ヘッダー（白ベース） ==================== -->
+  <header class="flex items-center justify-between px-3 py-2 bg-white border-b border-slate-200 shadow-sm shrink-0 z-20">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-sm shrink-0">
+        <i class="fa-solid fa-shield-halved text-white text-base"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-black tracking-tight text-slate-800 leading-none truncate">
+          IP CATCH! <span class="text-xs font-bold text-sky-600 hidden sm:inline">- 30秒 4つの権利仕分け</span>
+        </h1>
+        <div class="flex items-center gap-1 text-[11px] font-extrabold text-amber-600 mt-0.5 truncate">
+          <i class="fa-solid fa-crown text-[10px]"></i>
+          <span id="headerTitleText">見習い知財キッズ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <button onclick="openModal('modalRecords')" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition cursor-pointer">
+        <i class="fa-solid fa-ranking-star"></i>
+        <span class="hidden sm:inline">スコア記録</span>
+      </button>
+
+      <button onclick="openModal('modalTitles')" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-xs font-extrabold transition cursor-pointer">
+        <i class="fa-solid fa-trophy"></i>
+        <span>称号</span>
+        <span id="titleCountBadge" class="px-1.5 bg-amber-500 text-white rounded-full text-[10px] font-black">1/5</span>
+      </button>
+
+      <button onclick="openModal('modalDex')" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-extrabold transition cursor-pointer">
+        <i class="fa-solid fa-book-open"></i>
+        <span class="hidden sm:inline">お題図鑑</span>
+        <span id="dexCountBadge" class="px-1.5 bg-sky-500 text-white rounded-full text-[10px] font-black">0/24</span>
+      </button>
+
+      <button onclick="openModal('modalGuide')" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-extrabold transition cursor-pointer" title="4つの権利の見分け方">
+        <i class="fa-solid fa-lightbulb"></i>
+        <span class="hidden md:inline">見分け方</span>
+      </button>
+
+      <button onclick="toggleSound()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-700 cursor-pointer" title="効果音 ON/OFF">
+        <i id="soundIcon" class="fa-solid fa-volume-high text-xs"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== メインゲーム画面 ==================== -->
+  <main class="flex-1 flex flex-col max-w-3xl w-full mx-auto p-2 gap-1.5 overflow-hidden">
+
+    <!-- ステータスバー（残り時間・スコア・コンボ・NEXT） -->
+    <div class="grid grid-cols-4 gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm shrink-0 items-center">
+      <div>
+        <div class="text-[10px] font-bold text-slate-400">のこり時間</div>
+        <div id="timerDisplay" class="text-base sm:text-xl font-black text-rose-600 tabular-nums">30.0秒</div>
+      </div>
+      <div>
+        <div class="text-[10px] font-bold text-slate-400">SCORE</div>
+        <div id="scoreDisplay" class="text-base sm:text-xl font-black text-slate-800 tabular-nums">0</div>
+      </div>
+      <div>
+        <div class="text-[10px] font-bold text-slate-400">連続正解</div>
+        <div id="comboDisplay" class="text-base sm:text-xl font-black text-amber-500 tabular-nums">0</div>
+      </div>
+      <div class="flex items-center justify-end gap-1.5 border-l border-slate-200 pl-2">
+        <div class="text-right min-w-0">
+          <div class="text-[9px] font-black text-sky-600">つぎのお題</div>
+          <div id="nextName" class="text-[11px] font-extrabold text-slate-700 truncate max-w-[70px] sm:max-w-[110px]">-</div>
+        </div>
+        <div id="nextSvg" class="w-8 h-8 shrink-0 bg-slate-50 rounded-lg p-0.5 border border-slate-200"></div>
+      </div>
+    </div>
+
+    <!-- ワンポイント解説バナー -->
+    <div id="feedbackBanner" class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-center shadow-sm shrink-0 min-h-[36px] flex items-center justify-center">
+      <span class="text-xs sm:text-sm text-slate-600 font-bold">落ちてくるお題を、下の4つのカゴにタッチして入れよう！</span>
+    </div>
+
+    <!-- プレイフィールド本体 -->
+    <div class="relative flex-1 flex flex-col bg-white border-2 border-slate-200 rounded-2xl overflow-hidden shadow-md">
+      
+      <!-- 4レーン落下エリア -->
+      <div id="playfield" class="relative flex-1 grid grid-cols-4 overflow-hidden bg-gradient-to-b from-sky-50/40 to-white">
+        <div onclick="selectLaneAndDrop(0)" class="lane-col border-r border-slate-200/80 hover:bg-emerald-50/50 active:bg-emerald-100/50 cursor-pointer transition"></div>
+        <div onclick="selectLaneAndDrop(1)" class="lane-col border-r border-slate-200/80 hover:bg-lime-50/50 active:bg-lime-100/50 cursor-pointer transition"></div>
+        <div onclick="selectLaneAndDrop(2)" class="lane-col border-r border-slate-200/80 hover:bg-purple-50/50 active:bg-purple-100/50 cursor-pointer transition"></div>
+        <div onclick="selectLaneAndDrop(3)" class="lane-col hover:bg-amber-50/50 active:bg-amber-100/50 cursor-pointer transition"></div>
+
+        <!-- 落下予測ガイド -->
+        <div id="ghostIndicator" class="hidden absolute bottom-1 pointer-events-none z-10 flex flex-col items-center justify-end transition-all duration-75" style="width: 25%; left: 25%;">
+          <div class="text-[10px] font-black text-sky-700 bg-sky-100/90 px-2 py-0.5 rounded-full border border-sky-300">▼ ここに入る</div>
+        </div>
+
+        <!-- 落下中のアイテムカード -->
+        <div id="activePiece" class="hidden absolute pointer-events-none z-20 flex flex-col items-center justify-center transition-transform duration-75" style="width: 25%; top: 0; left: 25%;">
+          <div class="flex flex-col items-center bg-white border-2 border-sky-500 rounded-2xl p-1.5 sm:p-2 shadow-lg w-[92%] max-w-[152px]">
+            <div id="activeSvg" class="w-14 h-14 sm:w-16 sm:h-16"></div>
+            <div id="activeName" class="text-[11px] sm:text-xs font-black text-slate-800 text-center leading-tight mt-1">
+              自動で止まる車
+            </div>
+            <span id="activeHintBadge" class="hidden mt-1 px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black">
+              特許権
+            </span>
+          </div>
+        </div>
+
+        <!-- ポップアップ層 -->
+        <div id="fxLayer" class="absolute inset-0 pointer-events-none z-30 overflow-hidden"></div>
+
+        <!-- スタート画面オーバーレイ -->
+        <div id="startOverlay" class="absolute inset-0 z-40 bg-white/95 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center">
+          <div class="px-3 py-1 rounded-full bg-sky-100 border border-sky-300 text-sky-700 text-xs font-extrabold mb-2">
+            制限時間30秒！身近なもので学ぶ4つの権利
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">
+            IP CATCH!
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-md mb-5 leading-relaxed">
+            上から落ちてくる<strong class="text-sky-600">身近な商品のアイデア（全24種）</strong>を、<br>
+            下の<strong class="text-indigo-600">4つの権利カゴ</strong>にタッチ（またはキー）で仕分けよう！
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-md mb-4">
+            <button onclick="startGame(false)" class="touch-btn p-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-left shadow-md transition cursor-pointer">
+              <div class="text-xs font-black text-sky-100 mb-0.5"><i class="fa-solid fa-stopwatch"></i> 30秒 本番</div>
+              <div class="text-lg font-black">スタート！</div>
+              <div class="text-[11px] text-sky-50 mt-0.5">スコア記録＆称号解放にチャレンジ！</div>
+            </button>
+
+            <button onclick="startGame(true)" class="touch-btn p-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-left shadow-md transition cursor-pointer">
+              <div class="text-xs font-black text-emerald-100 mb-0.5"><i class="fa-solid fa-graduation-cap"></i> 30秒 練習</div>
+              <div class="text-lg font-black">ヒント付きで遊ぶ</div>
+              <div class="text-[11px] text-emerald-50 mt-0.5">答えの権利を見ながら楽しく覚えよう</div>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-4 text-xs text-slate-500 font-bold">
+            <span>ベストスコア: <strong id="startHighScore" class="text-indigo-600 text-sm">0</strong> 点</span>
+            <span>•</span>
+            <span>称号: <strong id="startTitleCount" class="text-amber-600 text-sm">1/5</strong></span>
+          </div>
+        </div>
+
+        <!-- リザルト（タイムアップ）オーバーレイ -->
+        <div id="gameoverOverlay" class="hidden absolute inset-0 z-40 bg-white/96 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center overflow-y-auto">
+          <div class="px-3 py-0.5 rounded-full bg-rose-100 text-rose-600 text-xs font-black mb-1">TIME UP!（30秒終了）</div>
+          <h3 class="text-2xl font-black text-slate-800 mb-2">おつかれさまでした！</h3>
+
+          <div class="grid grid-cols-3 gap-2.5 w-full max-w-md mb-3">
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2">
+              <div class="text-[10px] text-indigo-600 font-bold">今回のスコア</div>
+              <div id="resScore" class="text-xl font-black text-indigo-700">0</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+              <div class="text-[10px] text-emerald-600 font-bold">正解数</div>
+              <div id="resCorrect" class="text-xl font-black text-emerald-700">0問</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+              <div class="text-[10px] text-amber-600 font-bold">最大連続正解</div>
+              <div id="resCombo" class="text-xl font-black text-amber-600">0回</div>
+            </div>
+          </div>
+
+          <!-- 新しい称号獲得のお知らせ -->
+          <div id="newTitlesBox" class="hidden w-full max-w-md bg-amber-50 border-2 border-amber-300 rounded-xl p-2.5 mb-3">
+            <div class="text-xs font-black text-amber-700 mb-1"><i class="fa-solid fa-crown"></i> 新しい称号をゲットしたよ！</div>
+            <div id="newTitlesList" class="flex flex-wrap justify-center gap-1.5"></div>
+          </div>
+
+          <!-- 間違えた問題の復習 -->
+          <div id="mistakeBox" class="hidden w-full max-w-md bg-slate-50 border border-slate-200 rounded-xl p-2.5 mb-3 text-left">
+            <div class="text-xs font-black text-rose-600 mb-1.5"><i class="fa-solid fa-rotate-left"></i> まちがえたお題をチェック！</div>
+            <div id="mistakeList" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="startGame(gameState.practice)" class="touch-btn px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm shadow cursor-pointer">
+              <i class="fa-solid fa-rotate-right mr-1"></i> もう一回あそぶ
+            </button>
+            <button onclick="openModal('modalRecords')" class="touch-btn px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-sm cursor-pointer">
+              <i class="fa-solid fa-ranking-star mr-1"></i> スコア記録
+            </button>
+            <button onclick="returnToTitle()" class="touch-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-sm cursor-pointer">
+              タイトルへ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 下部4つの「権利カゴ」（大きくタップしやすい） ==================== -->
+      <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5 p-2 bg-slate-100 border-t-2 border-slate-200 shrink-0">
+        
+        <button id="basket-0" onclick="selectLaneAndDrop(0)" class="touch-btn rounded-b-2xl rounded-t-xl border-2 border-b-4 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 p-2 sm:p-2.5 flex flex-col items-center justify-between transition shadow-sm cursor-pointer">
+          <div class="w-full flex items-center justify-between text-[10px] font-black text-emerald-700">
+            <span class="kbd-badge">1</span>
+            <span class="truncate">すごい技術</span>
+          </div>
+          <div class="text-sm sm:text-base font-black text-emerald-800 my-1">特許権</div>
+          <div class="text-[10px] text-emerald-700/90 font-bold hidden sm:block">新しい仕組み・薬</div>
+        </button>
+
+        <button id="basket-1" onclick="selectLaneAndDrop(1)" class="touch-btn rounded-b-2xl rounded-t-xl border-2 border-b-4 border-lime-500 bg-lime-50 hover:bg-lime-100 active:bg-lime-200 p-2 sm:p-2.5 flex flex-col items-center justify-between transition shadow-sm cursor-pointer">
+          <div class="w-full flex items-center justify-between text-[10px] font-black text-lime-700">
+            <span class="kbd-badge">2</span>
+            <span class="truncate">べんり工夫</span>
+          </div>
+          <div class="text-sm sm:text-base font-black text-lime-800 my-1">実用新案権</div>
+          <div class="text-[10px] text-lime-700/90 font-bold hidden sm:block">日用品の形の工夫</div>
+        </button>
+
+        <button id="basket-2" onclick="selectLaneAndDrop(2)" class="touch-btn rounded-b-2xl rounded-t-xl border-2 border-b-4 border-purple-500 bg-purple-50 hover:bg-purple-100 active:bg-purple-200 p-2 sm:p-2.5 flex flex-col items-center justify-between transition shadow-sm cursor-pointer">
+          <div class="w-full flex items-center justify-between text-[10px] font-black text-purple-700">
+            <span class="kbd-badge">3</span>
+            <span class="truncate">見た目・形</span>
+          </div>
+          <div class="text-sm sm:text-base font-black text-purple-800 my-1">意匠権</div>
+          <div class="text-[10px] text-purple-700/90 font-bold hidden sm:block">おしゃれなデザイン</div>
+        </button>
+
+        <button id="basket-3" onclick="selectLaneAndDrop(3)" class="touch-btn rounded-b-2xl rounded-t-xl border-2 border-b-4 border-amber-500 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 p-2 sm:p-2.5 flex flex-col items-center justify-between transition shadow-sm cursor-pointer">
+          <div class="w-full flex items-center justify-between text-[10px] font-black text-amber-700">
+            <span class="kbd-badge">4</span>
+            <span class="truncate">名前・ロゴ</span>
+          </div>
+          <div class="text-sm sm:text-base font-black text-amber-800 my-1">商標権</div>
+          <div class="text-[10px] text-amber-700/90 font-bold hidden sm:block">商品名・お店のマーク</div>
+        </button>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== フッター（タッチ操作ボタン＆キー説明） ==================== -->
+  <footer class="bg-white border-t border-slate-200 px-3 py-1.5 shrink-0">
+    <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5">
+      <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-600 font-bold">
+        <span><span class="kbd-badge">←</span><span class="kbd-badge">→</span> 移動</span>
+        <span><span class="kbd-badge">Space</span> 入れる</span>
+        <span><span class="kbd-badge">1</span>〜<span class="kbd-badge">4</span> カゴ直行</span>
+        <span class="text-sky-600">※カゴを直接タッチでもOK！</span>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+        <button onclick="moveLane(-1)" class="touch-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-slate-100 active:bg-slate-200 border border-slate-300 text-slate-800 font-black text-xs cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i> 左へ
+        </button>
+        <button onclick="moveLane(1)" class="touch-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-slate-100 active:bg-slate-200 border border-slate-300 text-slate-800 font-black text-xs cursor-pointer">
+          右へ <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <button onclick="hardDrop()" class="touch-btn flex-1 sm:flex-initial px-5 py-2 rounded-xl bg-sky-500 active:bg-sky-600 text-white font-black text-xs shadow-sm cursor-pointer">
+          <i class="fa-solid fa-angles-down"></i> カゴに入れる
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== モーダル1：スコア記録（ランキングTOP5） ==================== -->
+  <div id="modalRecords" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-indigo-50/60">
+        <h3 class="text-base font-black text-slate-800"><i class="fa-solid fa-ranking-star text-indigo-600 mr-1.5"></i>スコア記録（TOP5）</h3>
+        <button onclick="closeModal('modalRecords')" class="w-8 h-8 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3">
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+            <div class="text-[10px] text-slate-500 font-bold">ベストスコア</div>
+            <div id="recBestScore" class="text-lg font-black text-indigo-600">0</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+            <div class="text-[10px] text-slate-500 font-bold">プレイ回数</div>
+            <div id="recPlayCount" class="text-lg font-black text-slate-800">0回</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+            <div class="text-[10px] text-slate-500 font-bold">最大連続正解</div>
+            <div id="recMaxCombo" class="text-lg font-black text-amber-600">0回</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-black text-slate-600 mb-1.5">本番（30秒）ハイスコアランキング</div>
+          <div id="recordsList" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル2：称号一覧（全5種） ==================== -->
+  <div id="modalTitles" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-amber-50/70">
+        <div>
+          <h3 class="text-base font-black text-slate-800"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>称号コレクション（全5種）</h3>
+          <p class="text-[11px] text-slate-500 font-bold">ゲットした称号をタップすると、画面上にセットできるよ！</p>
+        </div>
+        <button onclick="closeModal('modalTitles')" class="w-8 h-8 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="titlesList" class="p-4 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル3：お題図鑑（全24種） ==================== -->
+  <div id="modalDex" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-4xl max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-sky-50/70">
+        <h3 class="text-base font-black text-slate-800"><i class="fa-solid fa-book-open text-sky-600 mr-1.5"></i>お題図鑑（全24種）</h3>
+        <button onclick="closeModal('modalDex')" class="w-8 h-8 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="dexGrid" class="p-3 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 bg-slate-50"></div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル4：4つの権利の見分け方 ==================== -->
+  <div id="modalGuide" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-xl max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-emerald-50/70">
+        <h3 class="text-base font-black text-slate-800"><i class="fa-solid fa-lightbulb text-emerald-600 mr-1.5"></i>4つの権利のかんたんな見分け方</h3>
+        <button onclick="closeModal('modalGuide')" class="w-8 h-8 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-2.5 text-xs sm:text-sm leading-relaxed">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="font-black text-emerald-800 text-sm mb-0.5">① 特許権（とっきょけん）… すごい技術・新しい仕組み</div>
+          <p class="text-slate-700">自動で止まる車、新しい薬、AIのしくみなど、<strong>世の中を便利にするハイテクな発明</strong>を守ります。（出願から20年）</p>
+        </div>
+        <div class="p-3 rounded-xl bg-lime-50 border border-lime-200">
+          <div class="font-black text-lime-800 text-sm mb-0.5">② 実用新案権（じつようしんあんけん）… 日用品のべんりな工夫</div>
+          <p class="text-slate-700">芯が折れないシャーペン、たおれないコップなど、<strong>身近な道具の形やしくみのちょっとした工夫</strong>を守ります。（出願から10年）</p>
+        </div>
+        <div class="p-3 rounded-xl bg-purple-50 border border-purple-200">
+          <div class="font-black text-purple-800 text-sm mb-0.5">③ 意匠権（いしょうけん）… おしゃれな見た目・形・もよう</div>
+          <p class="text-slate-700">くびれのあるビン、ネコ耳ヘッドホン、星もようのクツなど、<strong>見て「カッコいい・かわいい」と思うデザイン</strong>を守ります。（出願から25年）</p>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <div class="font-black text-amber-800 text-sm mb-0.5">④ 商標権（しょうひょうけん）… 商品名・お店のマーク</div>
+          <p class="text-slate-700">お菓子の名前、メーカーのロゴマーク、お店の看板など、<strong>「どこのお店・会社のものか」見分ける目印</strong>を守ります。（10年ごとに更新OK）</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. やさしい言葉でイメージしやすい身近なお題 24種（各権利6種ずつ）
+ * ============================================================================
+ */
+const RIGHTS = [
+  { id: 0, name: '特許権',     badge: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+  { id: 1, name: '実用新案権', badge: 'bg-lime-100 text-lime-800 border-lime-300' },
+  { id: 2, name: '意匠権',     badge: 'bg-purple-100 text-purple-800 border-purple-300' },
+  { id: 3, name: '商標権',     badge: 'bg-amber-100 text-amber-800 border-amber-300' }
+];
+
+function wrapSvg(inner) {
+  return `<svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+}
+
+const ITEMS = [
+  // --- [0] 特許権（6種：すごい技術・新しい仕組み） ---
+  {
+    id: 'p1', name: '自動で止まる車', right: 0,
+    reason: 'ぶつかる前にセンサーで車を止めるすごい技術なので【特許権】！',
+    svg: () => wrapSvg(`
+      <rect x="14" y="44" width="50" height="24" rx="7" fill="#10b981"/>
+      <path d="M24 44 L32 30 H52 L60 44 Z" fill="#34d399"/>
+      <circle cx="26" cy="68" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+      <circle cx="52" cy="68" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+      <path d="M70 46 Q78 55 70 64 M77 40 Q88 55 77 70" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="85" y="42" width="6" height="26" rx="2" fill="#e11d48"/>
+    `)
+  },
+  {
+    id: 'p2', name: '雑音を消すイヤホン技術', right: 0,
+    reason: 'まわりのうるさい音を計算して打ち消す新しい技術なので【特許権】！',
+    svg: () => wrapSvg(`
+      <path d="M12 50 Q22 25 32 50 T52 50" fill="none" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>
+      <path d="M12 50 Q22 75 32 50 T52 50" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+      <line x1="56" y1="50" x2="88" y2="50" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="54" cy="50" r="6" fill="#f59e0b"/>
+    `)
+  },
+  {
+    id: 'p3', name: 'おりたためるスマホ画面', right: 0,
+    reason: '画面そのものを何回も折りたためるすごいパネル技術なので【特許権】！',
+    svg: () => wrapSvg(`
+      <rect x="18" y="22" width="28" height="56" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="3"/>
+      <rect x="54" y="22" width="28" height="56" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="3"/>
+      <rect x="44" y="26" width="12" height="48" rx="3" fill="#10b981"/>
+    `)
+  },
+  {
+    id: 'p4', name: 'すぐ充電できる新電池', right: 0,
+    reason: '短い時間でたっぷり電気をためられる電池の発明なので【特許権】！',
+    svg: () => wrapSvg(`
+      <rect x="28" y="24" width="44" height="58" rx="8" fill="#059669" stroke="#047857" stroke-width="3"/>
+      <rect x="40" y="16" width="20" height="8" rx="2" fill="#64748b"/>
+      <path d="M54 36 L40 54 H52 L46 72 L62 52 H50 Z" fill="#fde047"/>
+    `)
+  },
+  {
+    id: 'p5', name: '話すと英語になるアプリ', right: 0,
+    reason: '声を聞き取ってすぐに外国語へ変えるAIの仕組みなので【特許権】！',
+    svg: () => wrapSvg(`
+      <rect x="38" y="18" width="24" height="40" rx="12" fill="#10b981"/>
+      <path d="M28 46 A22 22 0 0 0 72 46" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+      <line x1="50" y1="68" x2="50" y2="82" stroke="#64748b" stroke-width="4"/>
+      <circle cx="76" cy="24" r="10" fill="#0284c7"/>
+      <text x="76" y="28" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">AI</text>
+    `)
+  },
+  {
+    id: 'p6', name: '新しく作ったかぜ薬', right: 0,
+    reason: '病気によく効くように新しく開発した薬の成分なので【特許権】！',
+    svg: () => wrapSvg(`
+      <g transform="rotate(-35 50 50)">
+        <rect x="22" y="34" width="56" height="32" rx="16" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+        <path d="M50 34 H62 A16 16 0 0 1 62 66 H50 Z" fill="#10b981"/>
+      </g>
+    `)
+  },
+
+  // --- [1] 実用新案権（6種：日用品のべんりな形の工夫） ---
+  {
+    id: 'u1', name: '芯が折れないシャーペン', right: 1,
+    reason: '強く書いても芯が折れないようにする先端の工夫なので【実用新案権】！',
+    svg: () => wrapSvg(`
+      <g transform="rotate(35 50 50)">
+        <rect x="43" y="16" width="14" height="52" rx="3" fill="#84cc16" stroke="#4d7c0f" stroke-width="2"/>
+        <polygon points="43,68 57,68 50,84" fill="#94a3b8"/>
+        <line x1="50" y1="84" x2="50" y2="91" stroke="#0f172a" stroke-width="3"/>
+      </g>
+    `)
+  },
+  {
+    id: 'u2', name: 'たおれない吸盤コップ', right: 1,
+    reason: '底に吸盤をつけて横から押しても倒れないようにした工夫なので【実用新案権】！',
+    svg: () => wrapSvg(`
+      <path d="M66 36 H76 A8 8 0 0 1 76 56 H66" fill="none" stroke="#65a30d" stroke-width="5"/>
+      <rect x="26" y="28" width="40" height="42" rx="6" fill="#a3e635" stroke="#4d7c0f" stroke-width="2"/>
+      <path d="M22 70 Q50 78 70 70 L74 78 Q50 84 18 78 Z" fill="#0284c7"/>
+    `)
+  },
+  {
+    id: 'u3', name: 'たれないしょうゆさし', right: 1,
+    reason: '注ぎ口の形を工夫して一滴も垂れないようにした日用品なので【実用新案権】！',
+    svg: () => wrapSvg(`
+      <path d="M36 34 L64 34 L72 78 Q50 84 28 78 Z" fill="#78350f"/>
+      <path d="M34 26 H66 L60 34 H40 Z" fill="#dc2626"/>
+      <path d="M64 28 L76 22" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'u4', name: 'ぬれた面が内側になるかさ', right: 1,
+    reason: '閉じたとき服が濡れないように骨組みを逆にした工夫なので【実用新案権】！',
+    svg: () => wrapSvg(`
+      <path d="M22 36 Q50 66 78 36 Z" fill="#84cc16" stroke="#4d7c0f" stroke-width="2"/>
+      <line x1="50" y1="36" x2="50" y2="78" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+      <path d="M50 78 A6 6 0 0 1 38 78" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'u5', name: '水切り穴つきまな板', right: 1,
+    reason: 'フチに穴を開けて切った野菜の水をそのまま切れる工夫なので【実用新案権】！',
+    svg: () => wrapSvg(`
+      <rect x="18" y="24" width="64" height="52" rx="8" fill="#d9f99d" stroke="#65a30d" stroke-width="3"/>
+      <line x1="72" y1="32" x2="72" y2="68" stroke="#0284c7" stroke-width="4" stroke-dasharray="5 4" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'u6', name: '立てて使えるペンケース', right: 1,
+    reason: '折り返すとペン立てに変身するファスナーの工夫なので【実用新案権】！',
+    svg: () => wrapSvg(`
+      <rect x="30" y="38" width="40" height="44" rx="6" fill="#65a30d"/>
+      <line x1="40" y1="38" x2="36" y2="18" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+      <line x1="52" y1="38" x2="52" y2="15" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+      <line x1="62" y1="38" x2="66" y2="20" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+    `)
+  },
+
+  // --- [2] 意匠権（6種：おしゃれな見た目・形・もよう） ---
+  {
+    id: 'd1', name: 'にぎりやすいゲーム機の形', right: 2,
+    reason: '手にぴったり合うカッコいい本体の形（デザイン）なので【意匠権】！',
+    svg: () => wrapSvg(`
+      <path d="M24 44 C18 44 14 66 22 72 C28 76 34 62 40 62 H60 C66 62 72 76 78 72 C86 66 82 44 76 44 C68 38 32 38 24 44 Z" fill="#9333ea"/>
+      <circle cx="32" cy="50" r="4" fill="#ffffff"/>
+      <circle cx="68" cy="48" r="2.8" fill="#facc15"/>
+      <circle cx="74" cy="52" r="2.8" fill="#38bdf8"/>
+    `)
+  },
+  {
+    id: 'd2', name: 'くびれのあるおしゃれなビン', right: 2,
+    reason: '見た目がキレイで特徴的なビンの形（デザイン）なので【意匠権】！',
+    svg: () => wrapSvg(`
+      <rect x="43" y="14" width="14" height="10" rx="2" fill="#ec4899"/>
+      <path d="M44 24 L34 42 Q40 54 34 66 L36 84 H64 L66 66 Q60 54 66 42 L56 24 Z" fill="#c084fc" stroke="#7e22ce" stroke-width="2.5"/>
+    `)
+  },
+  {
+    id: 'd3', name: 'はねのない丸いせんぷうき', right: 2,
+    reason: 'プロペラが見えないおしゃれな輪っかの見た目なので【意匠権】！',
+    svg: () => wrapSvg(`
+      <ellipse cx="50" cy="40" rx="22" ry="26" fill="none" stroke="#9333ea" stroke-width="7"/>
+      <rect x="38" y="66" width="24" height="18" rx="4" fill="#6b21a8"/>
+    `)
+  },
+  {
+    id: 'd4', name: 'ネコ耳のついたヘッドホン', right: 2,
+    reason: '頭にネコ耳がついたかわいい見た目のデザインなので【意匠権】！',
+    svg: () => wrapSvg(`
+      <path d="M26 54 A24 24 0 0 1 74 54" fill="none" stroke="#9333ea" stroke-width="6"/>
+      <polygon points="28,36 34,20 44,30" fill="#ec4899"/>
+      <polygon points="72,36 66,20 56,30" fill="#ec4899"/>
+      <rect x="18" y="48" width="12" height="22" rx="6" fill="#7e22ce"/>
+      <rect x="70" y="48" width="12" height="22" rx="6" fill="#7e22ce"/>
+    `)
+  },
+  {
+    id: 'd5', name: 'キラキラカットの水とう', right: 2,
+    reason: '宝石みたいに角がたくさんある美しいボトルの形なので【意匠権】！',
+    svg: () => wrapSvg(`
+      <rect x="36" y="16" width="28" height="10" rx="3" fill="#475569"/>
+      <polygon points="34,26 66,26 70,54 64,84 36,84 30,54" fill="#a855f7" stroke="#6b21a8" stroke-width="2"/>
+      <polyline points="34,26 50,54 66,26 M30,54 50,54 70,54" fill="none" stroke="#f3e8ff" stroke-width="2"/>
+    `)
+  },
+  {
+    id: 'd6', name: '星もようのスニーカー', right: 2,
+    reason: 'クツの側面や底に入ったかわいい星もようのデザインなので【意匠権】！',
+    svg: () => wrapSvg(`
+      <path d="M20 64 L32 38 L52 44 L78 54 Q84 64 76 68 H20 Z" fill="#a855f7"/>
+      <rect x="18" y="68" width="62" height="10" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+      <polygon points="44,47 46,53 52,53 47,56 49,62 44,58 39,62 41,56 36,53 42,53" fill="#fde047"/>
+    `)
+  },
+
+  // --- [3] 商標権（6種：商品名・ブランドロゴ・お店のマーク） ---
+  {
+    id: 't1', name: 'お菓子名「サクッとチョコ」', right: 3,
+    reason: '他のお店にマネされないように守るお菓子の商品名なので【商標権】！',
+    svg: () => wrapSvg(`
+      <rect x="14" y="28" width="72" height="44" rx="10" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+      <text x="50" y="48" font-size="11" font-weight="900" fill="#451a03" text-anchor="middle">サクッと</text>
+      <text x="50" y="63" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle">CHOCO®</text>
+    `)
+  },
+  {
+    id: 't2', name: 'クツのメーカーロゴマーク', right: 3,
+    reason: 'ひと目でどの会社のクツかわかる目印のマークなので【商標権】！',
+    svg: () => wrapSvg(`
+      <circle cx="50" cy="50" r="32" fill="#1e293b" stroke="#f59e0b" stroke-width="4"/>
+      <path d="M30 54 L44 66 L72 34 L46 54 Z" fill="#facc15"/>
+      <text x="78" y="26" font-size="12" font-weight="900" fill="#d97706">®</text>
+    `)
+  },
+  {
+    id: 't3', name: 'ジュース名「スパークゼロ」', right: 3,
+    reason: 'ペットボトルに書かれた飲み物の商品名なので【商標権】！',
+    svg: () => wrapSvg(`
+      <rect x="32" y="18" width="36" height="64" rx="8" fill="#0284c7" stroke="#d97706" stroke-width="3"/>
+      <rect x="32" y="38" width="36" height="24" fill="#f59e0b"/>
+      <text x="50" y="54" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">ZERO™</text>
+    `)
+  },
+  {
+    id: 't4', name: '宅配トラックの動物マーク', right: 3,
+    reason: '「あ、あの宅配会社だ！」とわかるサービスのマークなので【商標権】！',
+    svg: () => wrapSvg(`
+      <rect x="16" y="34" width="46" height="32" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+      <path d="M62 44 H78 L84 54 V66 H62 Z" fill="#d97706"/>
+      <circle cx="28" cy="68" r="6" fill="#1e293b"/><circle cx="72" cy="68" r="6" fill="#1e293b"/>
+      <circle cx="39" cy="50" r="9" fill="#fef3c7"/>
+    `)
+  },
+  {
+    id: 't5', name: 'カフェの看板マーク', right: 3,
+    reason: 'お店の看板やコーヒーカップに描くブランドの目印なので【商標権】！',
+    svg: () => wrapSvg(`
+      <circle cx="50" cy="50" r="30" fill="#047857" stroke="#f59e0b" stroke-width="4"/>
+      <path d="M38 44 H62 L59 64 H41 Z" fill="#fef3c7"/>
+      <path d="M44 36 Q46 30 44 26 M54 36 Q56 30 54 26" fill="none" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 't6', name: 'お店のキャラクター人形', right: 3,
+    reason: '入り口に立っていて「あのお店だ！」とわかる目印の人形なので【商標権】！',
+    svg: () => wrapSvg(`
+      <circle cx="50" cy="34" r="14" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+      <path d="M32 76 C32 54 68 54 68 76 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+      <circle cx="45" cy="32" r="2.2" fill="#1e293b"/><circle cx="55" cy="32" r="2.2" fill="#1e293b"/>
+      <path d="M45 39 Q50 43 55 39" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+    `)
+  }
+];
+
+/**
+ * ============================================================================
+ * 2. 称号データ（全5種・30秒バランス調整済）
+ * ============================================================================
+ */
+const TITLES = [
+  { id: 't1', name: '見習い知財キッズ', desc: 'はじめから持っている称号。まずは遊んでみよう！', icon: 'fa-seedling', check: () => true },
+  { id: 't2', name: '仕分けルーキー',   desc: '本番（30秒）で 800点 以上をとる', icon: 'fa-star', check: (s) => s.highScore >= 800 },
+  { id: 't3', name: 'ひらめき探偵',     desc: '5回連続で正解（5コンボ）する', icon: 'fa-magnifying-glass', check: (s) => s.maxCombo >= 5 },
+  { id: 't4', name: '知財マスター',     desc: '本番（30秒）で 2,000点 以上をとる', icon: 'fa-crown', check: (s) => s.highScore >= 2000 },
+  { id: 't5', name: '伝説の発明博士',   desc: '全24種のお題をすべて1回以上正解する', icon: 'fa-trophy', check: (s) => Object.keys(s.cleared).length >= 24 }
+];
+
+/**
+ * ============================================================================
+ * 3. シンプル効果音（Web Audio API）
+ * ============================================================================
+ */
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+  init() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  play(freq, type, dur, vol = 0.13) {
+    if (!this.enabled) return;
+    this.init();
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + dur);
+  }
+  move() { this.play(380, 'sine', 0.05, 0.07); }
+  ok(combo) {
+    const f = 523 * Math.pow(1.05, Math.min(combo, 10));
+    this.play(f, 'sine', 0.12, 0.14);
+    setTimeout(() => this.play(f * 1.25, 'sine', 0.15, 0.14), 55);
+  }
+  ng() { this.play(170, 'sawtooth', 0.22, 0.14); }
+  finish() {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.play(f, 'triangle', 0.2, 0.15), i * 70));
+  }
+}
+const sfx = new SoundFX();
+
+/**
+ * ============================================================================
+ * 4. 永続化データ管理（スコア記録・称号・図鑑）
+ * ============================================================================
+ */
+const SAVE_KEY = 'ip_catch_white_30s_v1';
+const GAME_DURATION = 30.0;
+
+let saveData = {
+  highScore: 0,
+  playCount: 0,
+  maxCombo: 0,
+  records: [], // [{ score, correct, maxCombo, date }]
+  cleared: {}, // { itemId: true }
+  unlockedTitles: ['t1'],
+  equippedTitle: 't1'
+};
+
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
+} catch (e) {}
+
+function persist() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+}
+
+/**
+ * ============================================================================
+ * 5. ゲーム状態＆30秒タイマーループ
+ * ============================================================================
+ */
+let gameState = {
+  running: false,
+  paused: false,
+  practice: false,
+  timeLeft: GAME_DURATION,
+  score: 0,
+  correctCount: 0,
+  combo: 0,
+  maxCombo: 0,
+  activeItem: null,
+  nextItem: null,
+  lane: 1,
+  yPos: 0,
+  mistakes: []
+};
+
+let lastTime = 0;
+let rafId = null;
+
+updateTopStats();
+renderTitles();
+renderRecords();
+renderDex();
+
+function startGame(isPractice) {
+  sfx.init();
+  gameState = {
+    running: true,
+    paused: false,
+    practice: isPractice,
+    timeLeft: GAME_DURATION,
+    score: 0,
+    correctCount: 0,
+    combo: 0,
+    maxCombo: 0,
+    activeItem: pickItem(),
+    nextItem: pickItem(),
+    lane: 1,
+    yPos: 0,
+    mistakes: []
+  };
+
+  document.getElementById('startOverlay').classList.add('hidden');
+  document.getElementById('gameoverOverlay').classList.add('hidden');
+  document.getElementById('activePiece').classList.remove('hidden');
+  document.getElementById('ghostIndicator').classList.remove('hidden');
+  document.getElementById('feedbackBanner').innerHTML = `
+    <span class="text-xs sm:text-sm text-sky-700 font-extrabold">
+      ${isPractice ? '【30秒 練習】ヒントを見ながらカゴをタッチして入れよう！' : '【30秒 本番スタート】下の4つのカゴをタッチしてどんどん仕分けよう！'}
+    </span>
+  `;
+
+  renderPiece();
+  updateHUD();
+
+  if (rafId) cancelAnimationFrame(rafId);
+  lastTime = performance.now();
+  rafId = requestAnimationFrame(loop);
+}
+
+function returnToTitle() {
+  gameState.running = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  document.getElementById('startOverlay').classList.remove('hidden');
+  document.getElementById('gameoverOverlay').classList.add('hidden');
+  document.getElementById('activePiece').classList.add('hidden');
+  document.getElementById('ghostIndicator').classList.add('hidden');
+  updateTopStats();
+}
+
+function pickItem() {
+  return ITEMS[Math.floor(Math.random() * ITEMS.length)];
+}
+
+function loop(now) {
+  if (!gameState.running) return;
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+
+  if (!gameState.paused) {
+    // 30秒カウントダウン
+    gameState.timeLeft -= dt;
+    if (gameState.timeLeft <= 0) {
+      gameState.timeLeft = 0;
+      updateHUD();
+      finishGame();
+      return;
+    }
+
+    // 落下スピード（練習はゆっくり、本番は少しずつアップ）
+    const speed = gameState.practice ? 11 : Math.min(24, 13 + Math.floor(gameState.correctCount / 5) * 1.5);
+    gameState.yPos += speed * dt;
+
+    if (gameState.yPos >= 80) {
+      judgeDrop();
+    } else {
+      updatePosition();
+    }
+    document.getElementById('timerDisplay').textContent = gameState.timeLeft.toFixed(1) + '秒';
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+/**
+ * ============================================================================
+ * 6. タッチ＆キー操作・判定処理
+ * ============================================================================
+ */
+function moveLane(dir) {
+  if (!gameState.running || gameState.paused) return;
+  const next = Math.max(0, Math.min(3, gameState.lane + dir));
+  if (next !== gameState.lane) {
+    gameState.lane = next;
+    sfx.move();
+    updatePosition();
+  }
+}
+
+function selectLaneAndDrop(laneIdx) {
+  if (!gameState.running || gameState.paused) return;
+  gameState.lane = laneIdx;
+  updatePosition();
+  hardDrop();
+}
+
+function hardDrop() {
+  if (!gameState.running || gameState.paused) return;
+  gameState.yPos = 80;
+  updatePosition();
+  judgeDrop();
+}
+
+function judgeDrop() {
+  const item = gameState.activeItem;
+  const lane = gameState.lane;
+  const isOk = (item.right === lane);
+
+  // カゴのバウンス演出
+  const basketEl = document.getElementById(`basket-${lane}`);
+  basketEl.classList.remove('animate-bounce-basket');
+  void basketEl.offsetWidth;
+  basketEl.classList.add('animate-bounce-basket');
+
+  if (isOk) {
+    gameState.correctCount++;
+    gameState.combo++;
+    if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+    if (gameState.combo > saveData.maxCombo) saveData.maxCombo = gameState.combo;
+
+    const pts = 100 + (gameState.combo - 1) * 20;
+    gameState.score += pts;
+    saveData.cleared[item.id] = true;
+
+    sfx.ok(gameState.combo);
+    spawnFloating(lane, `⭕ +${pts}`, '#16a34a');
+    document.getElementById('feedbackBanner').innerHTML = `
+      <span class="text-xs sm:text-sm font-black text-emerald-700">
+        ⭕ 正解！ ${item.reason}
+      </span>
+    `;
+  } else {
+    gameState.combo = 0;
+    sfx.ng();
+    spawnFloating(lane, `❌ ざんねん`, '#e11d48');
+
+    if (!gameState.mistakes.some(m => m.id === item.id)) {
+      gameState.mistakes.push(item);
+    }
+
+    const pf = document.getElementById('playfield');
+    pf.classList.remove('animate-shake');
+    void pf.offsetWidth;
+    pf.classList.add('animate-shake');
+
+    document.getElementById('feedbackBanner').innerHTML = `
+      <span class="text-xs sm:text-sm font-black text-rose-600">
+        ❌ おしい！ ${item.reason}
+      </span>
+    `;
+  }
+
+  // 次のお題へ
+  gameState.activeItem = gameState.nextItem;
+  gameState.nextItem = pickItem();
+  gameState.lane = 1;
+  gameState.yPos = 0;
+
+  renderPiece();
+  updateHUD();
+}
+
+function finishGame() {
+  gameState.running = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  sfx.finish();
+
+  const newlyUnlocked = [];
+
+  // 本番モードのみスコア記録・ハイスコア更新
+  if (!gameState.practice) {
+    saveData.playCount++;
+    if (gameState.score > saveData.highScore) {
+      saveData.highScore = gameState.score;
+    }
+
+    const now = new Date();
+    const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    saveData.records.push({
+      score: gameState.score,
+      correct: gameState.correctCount,
+      maxCombo: gameState.maxCombo,
+      date: dateStr
+    });
+    // スコア順に並べて上位5件を保存
+    saveData.records.sort((a, b) => b.score - a.score);
+    saveData.records = saveData.records.slice(0, 5);
+  }
+
+  // 称号チェック
+  TITLES.forEach(t => {
+    if (!saveData.unlockedTitles.includes(t.id) && t.check(saveData)) {
+      saveData.unlockedTitles.push(t.id);
+      newlyUnlocked.push(t);
+    }
+  });
+
+  persist();
+  updateTopStats();
+  renderRecords();
+  renderTitles();
+  renderDex();
+
+  // リザルト描画
+  document.getElementById('resScore').textContent = gameState.score.toLocaleString();
+  document.getElementById('resCorrect').textContent = `${gameState.correctCount}問`;
+  document.getElementById('resCombo').textContent = `${gameState.maxCombo}回`;
+
+  // 新規獲得称号表示
+  const newTitlesBox = document.getElementById('newTitlesBox');
+  const newTitlesList = document.getElementById('newTitlesList');
+  if (newlyUnlocked.length > 0) {
+    newTitlesBox.classList.remove('hidden');
+    newTitlesList.innerHTML = newlyUnlocked.map(t => `
+      <span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-black">
+        <i class="fa-solid ${t.icon} mr-1"></i>${t.name}
+      </span>
+    `).join('');
+  } else {
+    newTitlesBox.classList.add('hidden');
+  }
+
+  // 間違えた問題の復習
+  const mistakeBox = document.getElementById('mistakeBox');
+  const mistakeList = document.getElementById('mistakeList');
+  if (gameState.mistakes.length > 0) {
+    mistakeBox.classList.remove('hidden');
+    mistakeList.innerHTML = gameState.mistakes.map(m => `
+      <div class="flex items-center gap-2 bg-white p-1.5 rounded-lg border border-slate-200">
+        <div class="w-8 h-8 shrink-0">${m.svg()}</div>
+        <div class="text-xs">
+          <div class="font-black text-slate-800">${m.name} → <span class="text-indigo-600">${RIGHTS[m.right].name}</span></div>
+          <div class="text-[10px] text-slate-500 font-bold">${m.reason}</div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    mistakeBox.classList.add('hidden');
+  }
+
+  document.getElementById('gameoverOverlay').classList.remove('hidden');
+}
+
+/**
+ * ============================================================================
+ * 7. 描画・モーダル更新
+ * ============================================================================
+ */
+function renderPiece() {
+  const item = gameState.activeItem;
+  document.getElementById('activeSvg').innerHTML = item.svg();
+  document.getElementById('activeName').textContent = item.name;
+
+  const hintBadge = document.getElementById('activeHintBadge');
+  if (gameState.practice) {
+    hintBadge.textContent = RIGHTS[item.right].name;
+    hintBadge.classList.remove('hidden');
+  } else {
+    hintBadge.classList.add('hidden');
+  }
+
+  document.getElementById('nextName').textContent = gameState.nextItem.name;
+  document.getElementById('nextSvg').innerHTML = gameState.nextItem.svg();
+
+  updatePosition();
+}
+
+function updatePosition() {
+  const left = `${gameState.lane * 25}%`;
+  document.getElementById('activePiece').style.left = left;
+  document.getElementById('activePiece').style.top = `${gameState.yPos}%`;
+  document.getElementById('ghostIndicator').style.left = left;
+
+  document.querySelectorAll('.lane-col').forEach((col, i) => {
+    col.style.backgroundColor = i === gameState.lane ? 'rgba(56, 189, 248, 0.12)' : '';
+  });
+}
+
+function updateHUD() {
+  document.getElementById('timerDisplay').textContent = gameState.timeLeft.toFixed(1) + '秒';
+  document.getElementById('scoreDisplay').textContent = gameState.score.toLocaleString();
+  document.getElementById('comboDisplay').textContent = gameState.combo;
+}
+
+function updateTopStats() {
+  const eq = TITLES.find(t => t.id === saveData.equippedTitle) || TITLES[0];
+  document.getElementById('headerTitleText').textContent = eq.name;
+  document.getElementById('titleCountBadge').textContent = `${saveData.unlockedTitles.length}/${TITLES.length}`;
+  document.getElementById('dexCountBadge').textContent = `${Object.keys(saveData.cleared).length}/${ITEMS.length}`;
+  document.getElementById('startHighScore').textContent = saveData.highScore.toLocaleString();
+  document.getElementById('startTitleCount').textContent = `${saveData.unlockedTitles.length}/${TITLES.length}`;
+}
+
+function spawnFloating(lane, text, color) {
+  const fx = document.getElementById('fxLayer');
+  const el = document.createElement('div');
+  el.className = 'floating-text font-black text-sm sm:text-base whitespace-nowrap';
+  el.style.left = `${lane * 25 + 12.5}%`;
+  el.style.top = '72%';
+  el.style.color = color;
+  el.textContent = text;
+  fx.appendChild(el);
+  setTimeout(() => el.remove(), 850);
+}
+
+function renderRecords() {
+  document.getElementById('recBestScore').textContent = saveData.highScore.toLocaleString();
+  document.getElementById('recPlayCount').textContent = `${saveData.playCount}回`;
+  document.getElementById('recMaxCombo').textContent = `${saveData.maxCombo}回`;
+
+  const list = document.getElementById('recordsList');
+  if (saveData.records.length === 0) {
+    list.innerHTML = `<div class="text-center text-xs text-slate-400 font-bold py-6 bg-slate-50 rounded-xl border border-slate-200">まだ本番の記録がありません。<br>30秒本番を遊んでスコアを残そう！</div>`;
+    return;
+  }
+
+  const medals = ['🥇', '🥈', '🥉', '4位', '5位'];
+  list.innerHTML = saveData.records.map((r, i) => `
+    <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${i === 0 ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'}">
+      <div class="flex items-center gap-2.5">
+        <span class="text-sm font-black w-7 text-center">${medals[i]}</span>
+        <div>
+          <div class="text-sm font-black text-slate-800">${r.score.toLocaleString()} 点</div>
+          <div class="text-[10px] text-slate-500 font-bold">正解 ${r.correct}問 ／ 最大連続 ${r.maxCombo}回</div>
+        </div>
+      </div>
+      <div class="text-[11px] text-slate-400 font-bold">${r.date}</div>
+    </div>
+  `).join('');
+}
+
+function renderTitles() {
+  const list = document.getElementById('titlesList');
+  list.innerHTML = TITLES.map(t => {
+    const unlocked = saveData.unlockedTitles.includes(t.id);
+    const equipped = saveData.equippedTitle === t.id;
+    return `
+      <div onclick="${unlocked ? `equipTitle('${t.id}')` : ''}" class="p-3 rounded-xl border-2 flex items-center justify-between gap-3 transition ${
+        equipped
+          ? 'bg-amber-50 border-amber-400 cursor-pointer'
+          : unlocked
+            ? 'bg-white border-slate-200 hover:border-amber-300 cursor-pointer'
+            : 'bg-slate-50 border-slate-200 opacity-65'
+      }">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${unlocked ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-400'}">
+            <i class="fa-solid ${unlocked ? t.icon : 'fa-lock'}"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-black text-slate-800 truncate">${t.name}</span>
+              ${equipped ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-black">セット中</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-500 font-bold">${t.desc}</div>
+          </div>
+        </div>
+        <span class="text-xs font-black shrink-0 ${unlocked ? 'text-amber-600' : 'text-slate-400'}">${unlocked ? 'ゲット済' : '未解放'}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function equipTitle(id) {
+  if (!saveData.unlockedTitles.includes(id)) return;
+  saveData.equippedTitle = id;
+  persist();
+  updateTopStats();
+  renderTitles();
+  sfx.ok(3);
+}
+
+function renderDex() {
+  const grid = document.getElementById('dexGrid');
+  grid.innerHTML = ITEMS.map(item => {
+    const ok = !!saveData.cleared[item.id];
+    const r = RIGHTS[item.right];
+    return `
+      <div class="p-2.5 rounded-xl border ${ok ? 'bg-white border-slate-300 shadow-xs' : 'bg-slate-100/70 border-slate-200'} flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="px-2 py-0.5 rounded text-[10px] font-black border ${r.badge}">${r.name}</span>
+          <span class="text-[10px] font-extrabold ${ok ? 'text-emerald-600' : 'text-slate-400'}">${ok ? '★クリア済' : 'まだ'}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-11 h-11 shrink-0">${item.svg()}</div>
+          <div class="text-xs font-black text-slate-800 leading-tight">${item.name}</div>
+        </div>
+        <p class="text-[11px] text-slate-600 font-medium leading-snug">${item.reason}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+function openModal(id) {
+  if (gameState.running) gameState.paused = true;
+  if (id === 'modalRecords') renderRecords();
+  if (id === 'modalTitles') renderTitles();
+  if (id === 'modalDex') renderDex();
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+  if (gameState.running) {
+    gameState.paused = false;
+    lastTime = performance.now();
+  }
+}
+
+function toggleSound() {
+  sfx.enabled = !sfx.enabled;
+  document.getElementById('soundIcon').className = sfx.enabled ? 'fa-solid fa-volume-high text-xs' : 'fa-solid fa-volume-xmark text-xs text-rose-500';
+}
+
+// タッチのスワイプ移動にも対応
+let touchStartX = null;
+const playfieldEl = document.getElementById('playfield');
+playfieldEl.addEventListener('touchstart', (e) => {
+  if (!gameState.running || gameState.paused) return;
+  touchStartX = e.touches[0].clientX;
+}, { passive: true });
+playfieldEl.addEventListener('touchend', (e) => {
+  if (!gameState.running || gameState.paused || touchStartX === null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 40) {
+    moveLane(dx > 0 ? 1 : -1);
+  }
+  touchStartX = null;
+}, { passive: true });
+
+// キーボード操作
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    ['modalRecords', 'modalTitles', 'modalDex', 'modalGuide'].forEach(closeModal);
+    return;
+  }
+  if (!gameState.running || gameState.paused) return;
+
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+    e.preventDefault();
+    moveLane(-1);
+  } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+    e.preventDefault();
+    moveLane(1);
+  } else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+    e.preventDefault();
+    hardDrop();
+  } else if (['1', '2', '3', '4'].includes(e.key)) {
+    e.preventDefault();
+    selectLaneAndDrop(Number(e.key) - 1);
+  }
+});
+</script>
+</body>
+</html>
